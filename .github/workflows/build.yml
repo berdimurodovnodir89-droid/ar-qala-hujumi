@@ -1,0 +1,56 @@
+name: Build AR Qala APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 3D-modellar, miniaturalar va ikonka
+        run: |
+          pip install trimesh numpy pillow scipy networkx
+          python gen_game.py gen_assets gen_res
+
+      - name: Imzo kaliti
+        run: |
+          mkdir -p ~/.android
+          curl -sSfL -o ~/.android/debug.keystore https://raw.githubusercontent.com/berdimurodovnodir89-droid/simple-messenger/main/ci/debug.keystore
+
+      - name: Android SDK litsenziyalari
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: current
+
+      - name: APK yig'ish
+        run: |
+          gradle assembleRelease --stacktrace
+          cp "$(find build/outputs/apk/release -name '*.apk' | head -1)" AR_Qala_Hujumi.apk
+
+      - name: Release'ga joylash
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: AR Qala v1.0.${{ github.run_number }}
+          files: AR_Qala_Hujumi.apk
