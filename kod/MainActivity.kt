@@ -147,7 +147,7 @@ class Prefs(context: Context) {
     }
 }
 
-/** Ovoz effektlari (SoundPool, assets/sounds/*.wav). */
+/** Ovoz effektlari (SoundPool, assets/sounds papkasidagi WAV fayllar). */
 class Sfx(context: Context) {
     private val pool = SoundPool.Builder()
         .setMaxStreams(6)
